@@ -1,77 +1,73 @@
 # Vehicle Management System
 
-**Assignment 2 · Object-Oriented Programming in Java**
+**Assignment 2 · Inheritance and abstraction in Java**
 
 ## Project overview
 
-This console program assigns two drivers to four vehicles. [Main.java](src/Main.java) stores the fleet in a single `Vehicle[]` array. For each entry, the loop starts the engine, prints the vehicle and driver details, then stops the engine. The messages simulate these actions.
-
-The Toyota and the Nissan share a driver, but their startup messages differ. Java chooses the method implementation from the actual object in the array. This is an example of runtime polymorphism.
+This program shows how one loop can work with a car, a motorcycle and a truck. [Main.java](src/Main.java) assigns two drivers to the three vehicles and puts them in a `Vehicle[]` array. For each vehicle, it starts the engine, prints the vehicle and driver details, and stops the engine.
 
 ## Compile and run
 
-Use a Java Development Kit (JDK) with `javac` and `java` on your path. The project was tested with JDK 27 and uses only the Java standard library. Run these commands from the repository root.
+Use a Java Development Kit (JDK). The project uses only the standard library and was tested with JDK 27. From the project folder, run these commands.
 
 ```sh
 javac -d out src/*.java
 java -cp out Main
 ```
 
-The compiler writes class files to `out/`. Git ignores this directory.
-
 ## Class hierarchy
 
-[Vehicle](src/Vehicle.java) is an abstract superclass. Its constructor initializes the brand and year. Its concrete `displayInfo()` method prints both values. The abstract methods `startEngine()` and `stopEngine()` require each concrete vehicle type to define its own behavior.
+[Vehicle](src/Vehicle.java) is an abstract class. It defines what every vehicle can do. Its constructor stores the brand and year, and its concrete method `displayInfo()` prints them. Each subclass calls `super(brand, year)` to initialize these fields.
 
-| Class | Direct superclass | Additional data | Engine behavior |
-| --- | --- | --- | --- |
-| [Car](src/Car.java) | Vehicle | Door count and fuel type | Prints the fuel type at startup and reports shutdown |
-| [Motorcycle](src/Motorcycle.java) | Vehicle | Presence of a sidecar | Reports motorcycle startup and shutdown |
-| [Truck](src/Truck.java) | Vehicle | Payload in metric tonnes and axle count | Reports diesel engine startup and shutdown |
-| [ElectricCar](src/ElectricCar.java) | Car | Battery capacity in kWh | Reports when the electric motor is ready or off |
+The methods `startEngine()` and `stopEngine()` are abstract. Each subclass overrides them with its own messages. Each also calls `super.displayInfo()` before printing its extra details.
 
-Each direct subclass of `Vehicle` calls `super(brand, year)`. The `ElectricCar` constructor calls the `Car` constructor with the fuel type set to `"electric"`. This makes `ElectricCar` an indirect subclass of `Vehicle`.
+| Direct subclass of Vehicle | Extra fields | Example output |
+| --- | --- | --- |
+| [Car](src/Car.java) | `doors`, `fuelType` | The Toyota has four doors and uses petrol. |
+| [Motorcycle](src/Motorcycle.java) | `hasSidecar` | The Ural has a sidecar. |
+| [Truck](src/Truck.java) | `capacity`, `numAxles` | The Volvo carries 12.5 tonnes and has three axles. |
 
-Each override of `displayInfo()` calls `super.displayInfo()` before adding its own details. For the Nissan, the three levels print the brand and year, then the doors and fuel type, then the battery capacity.
+Java chooses the method based on the actual object in the array. For example, the same call to `vehicle.startEngine()` prints a petrol engine message for the Toyota and a diesel engine message for the Volvo. This is polymorphism.
 
-![UML diagram showing the Vehicle hierarchy, vehicle-owned assignments and shared drivers](docs/uml-diagram.png)
+![UML class diagram of the three vehicle types and the two ways to assign a driver](docs/uml-diagram.png)
 
-### Driver relationships
+### Drivers, composition and aggregation
 
-- **Composition.** Every vehicle creates and owns one private `DriverAssignment`. Reassigning a vehicle changes only its own record.
-- **Aggregation.** [Driver](src/Driver.java) objects exist independently. Two assignments can refer to the same driver. For example, the Ural and the Volvo both reference Arman Bek. The driver's `displayDriverInfo()` method prints the name and license number.
-- **Null handling.** Until a driver is assigned, the vehicle prints `Driver: unassigned`. Passing `null` to `assignDriver` raises a `NullPointerException` before the current assignment changes. Constructors also reject null text fields.
+Each vehicle has one private `driver` field. [Driver](src/Driver.java) stores a name and license number and prints them using `displayDriverInfo()`.
+
+- **Composition.** The car calls `createDriver("Dana Ali", "DEMO-101")`. It creates and keeps its own driver record.
+- **Aggregation.** The motorcycle and truck receive the same `Driver` object through `assignDriver(arman)`. Changing one vehicle's driver leaves the other vehicle's assignment unchanged.
+- **Null handling.** If a vehicle has no driver, it prints `Driver: unassigned`. Passing `null` to `assignDriver` clears the assignment. Constructors reject null text fields.
 
 ### Access modifiers
 
-| Visibility | Use in the project |
+| Modifier | Example and purpose |
 | --- | --- |
-| `public` | The main loop calls the engine and display methods through the `Vehicle` interface provided by the abstract class. |
-| `protected` | Subclasses call the superclass constructor and read the immutable `brand` field in their engine messages. |
-| `private` | The year, vehicle-specific fields, driver details and assignment record stay inside their declaring classes. |
-| Package-private (no modifier) | The tests use `getDriver()` to check object identity. The method is available within the same package. |
+| `private` | Only `Vehicle` can directly change its `driver` field. |
+| `protected` | Subclasses can use `brand` in their engine messages. |
+| Default (no modifier) | Code in the same package can call `createDriver` and `assignDriver`. |
+| `public` | The loop can call the engine and display methods on every vehicle. |
 
 ## Program output
 
-The license number `DEMO-101` appears under both the Toyota and the Nissan. The Ural and Volvo share `DEMO-102`. The names and license numbers are fictional.
+The Toyota has its own driver. The repeated license number `DEMO-102` shows that the Ural and the Volvo share a driver. All driver details are fictional.
 
-<img src="docs/screenshots/fleet.png" width="560" alt="Console run showing four vehicle types, their specifications, drivers and engine messages">
+<img src="docs/screenshots/fleet.png" width="560" alt="Console output for the Toyota, Ural and Volvo with their drivers">
 
 ## Tests
 
-Run the following commands from the repository root.
+On macOS or Linux, run the following command from the project folder.
 
 ```sh
-javac -d out src/*.java tests/VehicleTest.java
-java -cp out VehicleTest
+sh tests/run.sh
 ```
 
-[VehicleTest.java](tests/VehicleTest.java) checks each subclass independently. It compares the engine messages and specifications with the expected output, including the brand and year passed through the constructor chain. It also checks shared driver identity, reassignment, an unassigned vehicle and rejection of a null driver. The final test runs `Main` and checks all four output blocks in array order.
+The [test script](tests/run.sh) compares the output of the main loop and [individual tests](tests/VehicleTest.java) with the [expected output](tests/expected.txt). It checks the brand and year passed through the superclass constructor, the engine messages, vehicle details and driver assignments. It also checks what happens when a driver changes or is missing.
 
-<img src="docs/screenshots/tests.png" width="560" alt="Console run reporting that all vehicle tests passed">
+<img src="docs/screenshots/tests.png" width="560" alt="All vehicle tests passed">
 
 ## Reflection
 
-Adding the electric car showed where inheritance saved the most work. The existing car code already printed the door count and fuel type, so the new class only had to add the battery line to the display. Overriding the two engine methods also let the Nissan report that its motor was ready while the Toyota reported a petrol engine start. The loop could handle both with the same method calls.
+Inheritance let me write the code for the brand and year once. The truck only needs to add its payload and axle count after calling `super.displayInfo()`. Overriding the engine methods kept the loop short because it never has to check which kind of vehicle it is processing.
 
-The tricky part was choosing between protected and default access. Both work for classes in the same package, so a successful compilation alone could hide the difference. I used `protected` for the brand because subclasses need it in their messages, even if a subclass later moves to another package. I left `getDriver()` package-private because the tests need to compare references and the main loop only needs to display the driver.
+The tricky part was choosing between protected and default access. Both work here because all the classes are in the same package. I used `protected` for the brand so a subclass in another package could still use it. I used default access for the driver assignment methods because only code in this package needs to call them.
