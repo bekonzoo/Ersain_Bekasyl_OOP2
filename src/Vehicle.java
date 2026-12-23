@@ -3,7 +3,7 @@ import java.util.Objects;
 public abstract class Vehicle {
     protected final String brand;
     private final int year;
-    private final DriverAssignment assignment = new DriverAssignment();
+    private Driver driver;
 
     protected Vehicle(String brand, int year) {
         this.brand = Objects.requireNonNull(brand, "brand");
@@ -11,36 +11,27 @@ public abstract class Vehicle {
     }
 
     public abstract void startEngine();
-
     public abstract void stopEngine();
 
     public void displayInfo() {
         System.out.println("Vehicle: " + brand + " (" + year + ")");
     }
 
-    public final void assignDriver(Driver driver) {
-        assignment.driver = Objects.requireNonNull(driver, "driver");
+    // Composition: create a driver record for this vehicle only.
+    void createDriver(String name, String licenseNumber) {
+        driver = new Driver(name, licenseNumber);
     }
 
-    // Package access lets the fleet code check whether two vehicles share a driver.
-    final Driver getDriver() {
-        return assignment.driver;
+    // Aggregation: several vehicles can use the same driver.
+    void assignDriver(Driver driver) {
+        this.driver = driver;
     }
 
-    public final void displayDriverInfo() {
-        assignment.display();
-    }
-
-    // Each vehicle owns its assignment. The driver can work with several vehicles.
-    private static final class DriverAssignment {
-        private Driver driver;
-
-        private void display() {
-            if (driver == null) {
-                System.out.println("Driver: unassigned");
-            } else {
-                driver.displayDriverInfo();
-            }
+    public void displayDriverInfo() {
+        if (driver == null) {
+            System.out.println("Driver: unassigned");
+        } else {
+            driver.displayDriverInfo();
         }
     }
 }

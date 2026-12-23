@@ -1,0 +1,36 @@
+Toyota car: petrol engine started.
+Vehicle: Toyota (2022)
+Doors: 4 | Fuel: petrol
+Driver: Dana Ali | License: DEMO-101
+Toyota car: engine stopped.
+
+Ural motorcycle: engine started.
+Vehicle: Ural (2020)
+Sidecar: true
+Driver: Arman Bek | License: DEMO-102
+Ural motorcycle: engine stopped.
+
+Volvo truck: diesel engine started.
+Vehicle: Volvo (2021)
+Payload: 12.5 t | Axles: 3
+Driver: Arman Bek | License: DEMO-102
+Volvo truck: diesel engine stopped.
+
+Ford car: petrol engine started.
+Vehicle: Ford (2019)
+Doors: 2 | Fuel: petrol
+Ford car: engine stopped.
+Honda motorcycle: engine started.
+Vehicle: Honda (2024)
+Sidecar: false
+Honda motorcycle: engine stopped.
+MAN truck: diesel engine started.
+Vehicle: MAN (2018)
+Payload: 8.5 t | Axles: 2
+MAN truck: diesel engine stopped.
+Driver: unassigned
+Driver: Sam | License: TEST-1
+Driver: Sam | License: TEST-1
+Driver: Alex | License: TEST-2
+Driver: Sam | License: TEST-1
+Driver: unassigned

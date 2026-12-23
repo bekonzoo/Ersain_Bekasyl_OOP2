@@ -14,7 +14,7 @@ public class Motorcycle extends Vehicle {
     @Override
     public void displayInfo() {
         super.displayInfo();
-        System.out.println("Sidecar: " + (hasSidecar ? "yes" : "no"));
+        System.out.println("Sidecar: " + hasSidecar);
     }
 
     @Override

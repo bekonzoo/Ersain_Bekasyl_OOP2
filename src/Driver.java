@@ -1,6 +1,6 @@
 import java.util.Objects;
 
-public final class Driver {
+public class Driver {
     private final String name;
     private final String licenseNumber;
 
