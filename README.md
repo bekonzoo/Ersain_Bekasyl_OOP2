@@ -52,7 +52,7 @@ Each vehicle has one private `driver` field. [Driver](src/Driver.java) stores a 
 
 The Toyota has its own driver. The repeated license number `DEMO-102` shows that the Ural and the Volvo share a driver. All driver details are fictional.
 
-<img src="docs/screenshots/fleet.png" width="560" alt="Console output for the Toyota, Ural and Volvo with their drivers">
+<img src="docs/screenshots/fleet.png" width="750" alt="Console output for the Toyota, Ural and Volvo with their drivers">
 
 ## Tests
 
@@ -64,7 +64,7 @@ sh tests/run.sh
 
 The [test script](tests/run.sh) compares the output of the main loop and [individual tests](tests/VehicleTest.java) with the [expected output](tests/expected.txt). It checks the brand and year passed through the superclass constructor, the engine messages, vehicle details and driver assignments. It also checks what happens when a driver changes or is missing.
 
-<img src="docs/screenshots/tests.png" width="560" alt="All vehicle tests passed">
+<img src="docs/screenshots/tests.png" width="750" alt="All vehicle tests passed">
 
 ## Reflection
 
